@@ -7,12 +7,10 @@ Chrome 扩展：给 NGA 的版面列表、合集列表和帖子盖一层浅色�
 ## 安装
 
 1. 安装 [Chrome](https://www.google.com/chrome/)（或同内核的 Edge）。
-2. 获取源码，任选一种：
-   - 克隆本仓库：`git clone https://gitlab.papegames.com/xiamu/nga-promax.git`
-   - 或在仓库页下载 ZIP，解压到任意目录。
+2. 拿到本项目源码目录（根目录下有 `manifest.json`）。
 3. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 4. 打开右上角 **开发者模式**。
-5. 点 **加载已解压的扩展程序**，选中本仓库根目录（里面有 `manifest.json` 的那一层，不要选 `src`）。
+5. 点 **加载已解压的扩展程序**，选中该根目录（不要选 `src`）。
 6. 用已登录的账号打开 NGA 版面或帖子。首次可能提示允许访问 NGA 域名，请允许。
 
 装完默认全开。点工具栏图标可进设置；关掉「启用换壳」后刷新，会回到原版 NGA。
