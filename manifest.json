@@ -32,6 +32,21 @@
   "background": {
     "service_worker": "src/background.js"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/favicon.png"],
+      "matches": [
+        "*://bbs.nga.cn/*",
+        "*://*.nga.cn/*",
+        "*://nga.cn/*",
+        "*://nga.178.com/*",
+        "*://*.nga.178.com/*",
+        "*://ngabbs.com/*",
+        "*://*.ngabbs.com/*",
+        "*://g.nga.cn/*"
+      ]
+    }
+  ],
   "content_scripts": [
     {
       "matches": [

@@ -44,6 +44,7 @@ const NgaPromaxOverlay = (() => {
     } else {
       titleWatch.observe(document.head || html, { childList: true, subtree: true });
     }
+    window.NgaPromaxFavicon?.lock?.();
   }
 
   function restoreTitle() {
@@ -54,6 +55,7 @@ const NgaPromaxOverlay = (() => {
     delete html.dataset.ngaPromaxTitle;
     delete html.dataset.ngaPromaxOrigTitle;
     if (orig) document.title = orig;
+    window.NgaPromaxFavicon?.restore?.();
   }
 
   function applyTheme(settings) {
