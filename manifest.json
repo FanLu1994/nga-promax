@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "nga-promax",
+  "version": "1.0.4",
+  "description": "把 NGA 版面和帖子换成浅色办公文档阅读壳",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://bbs.nga.cn/*",
+    "*://*.nga.cn/*",
+    "*://nga.cn/*",
+    "*://nga.178.com/*",
+    "*://*.nga.178.com/*",
+    "*://ngabbs.com/*",
+    "*://*.ngabbs.com/*",
+    "*://g.nga.cn/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "nga-promax",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "src/options.html",
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://bbs.nga.cn/*",
+        "*://*.nga.cn/*",
+        "*://nga.cn/*",
+        "*://nga.178.com/*",
+        "*://*.nga.178.com/*",
+        "*://ngabbs.com/*",
+        "*://*.ngabbs.com/*",
+        "*://g.nga.cn/*"
+      ],
+      "css": ["src/start.css"],
+      "js": ["src/start.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://bbs.nga.cn/*",
+        "*://*.nga.cn/*",
+        "*://nga.cn/*",
+        "*://nga.178.com/*",
+        "*://*.nga.178.com/*",
+        "*://ngabbs.com/*",
+        "*://*.ngabbs.com/*",
+        "*://g.nga.cn/*"
+      ],
+      "css": ["src/content.css"],
+      "js": [
+        "src/settings.js",
+        "src/parser.js",
+        "src/reply.js",
+        "src/overlay.js",
+        "src/content.js"
+      ],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>nga-promax</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>nga-promax</h1>
+      <p class="desc">装完默认全开。关掉换壳后，NGA 会回到原版页面。</p>
+
+      <section>
+        <label class="row"><input type="checkbox" id="enabled" /> 启用换壳</label>
+        <label class="row"><input type="checkbox" id="collapseImages" /> 折叠图片为「N 张图」</label>
+        <label class="row"><input type="checkbox" id="hideAllImages" /> 全局藏图</label>
+        <label class="row"><input type="checkbox" id="autoload" /> 下滚自动连载下一页</label>
+        <label class="row"><input type="checkbox" id="simpleReply" /> 简易回复</label>
+        <label class="row"><input type="checkbox" id="blockEnabled" /> 拉黑</label>
+        <label class="row"><input type="checkbox" id="keywordEnabled" /> 关键词屏蔽</label>
+        <label class="row"><input type="checkbox" id="darkMode" /> 深色（默认浅色办公）</label>
+      </section>
+
+      <section>
+        <h2>关键词</h2>
+        <p class="hint">一行一条，匹配列表标题和楼层正文。</p>
+        <textarea id="keywords" rows="8" placeholder="关键词"></textarea>
+      </section>
+
+      <section>
+        <h2>已拉黑用户</h2>
+        <ul id="blocked" class="blocked"></ul>
+        <p id="blockedEmpty" class="hint">还没有拉黑任何人。在列表或楼层点作者旁的「拉黑」。</p>
+      </section>
+
+      <p id="status" class="status" hidden>已保存</p>
+    </main>
+    <script src="settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

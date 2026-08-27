@@ -1,0 +1,50 @@
+html.nga-promax-pending {
+  background: #fff !important;
+}
+
+html.nga-promax-pending,
+html.nga-promax-pending body {
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+html.nga-promax-pending body {
+  visibility: hidden !important;
+}
+
+#nga-promax-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  background: #fff;
+  pointer-events: none;
+}
+
+#nga-promax-boot .np-boot-aside {
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid #dee0e3;
+  background: #fff;
+}
+
+#nga-promax-boot .np-boot-main {
+  flex: 1;
+  min-width: 0;
+}
+
+#nga-promax-boot .np-boot-top {
+  height: 48px;
+  background: #fff;
+}
+
+html[data-nga-promax-theme="dark"].nga-promax-pending,
+html[data-nga-promax-theme="dark"] #nga-promax-boot {
+  background: #1f1f1f;
+}
+
+html[data-nga-promax-theme="dark"] #nga-promax-boot .np-boot-aside,
+html[data-nga-promax-theme="dark"] #nga-promax-boot .np-boot-top {
+  background: #1f1f1f;
+  border-right-color: #3a3a3a;
+}

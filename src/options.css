@@ -1,0 +1,90 @@
+body {
+  margin: 0;
+  background: #f5f6f7;
+  color: #1f2329;
+  font: 14px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 14px;
+}
+
+.desc,
+.hint {
+  color: #8f959e;
+  margin: 0 0 20px;
+}
+
+section {
+  background: #fff;
+  border: 1px solid #dee0e3;
+  border-radius: 8px;
+  padding: 8px 16px 16px;
+  margin-bottom: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #eef0f2;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dee0e3;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.blocked {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.blocked li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid #eef0f2;
+}
+
+.blocked li:first-child {
+  border-top: 0;
+}
+
+.blocked button {
+  border: 0;
+  background: transparent;
+  color: #3370ff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.status {
+  color: #3370ff;
+  font-size: 12px;
+}
