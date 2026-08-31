@@ -568,6 +568,34 @@ html[data-nga-promax-theme="dark"] #nga-promax-root {
   border-radius: 4px;
 }
 
+.nga-promax-ubb img.np-img-zoom {
+  cursor: zoom-in;
+}
+
+.np-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.72);
+  cursor: zoom-out;
+}
+
+.np-viewer[hidden] {
+  display: none;
+}
+
+.np-viewer-img {
+  max-width: 96vw;
+  max-height: 96vh;
+  object-fit: contain;
+  cursor: default;
+  border-radius: 4px;
+}
+
 .np-img-fold {
   display: inline-flex;
   align-items: center;

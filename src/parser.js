@@ -263,22 +263,102 @@ const NgaPromaxParser = (() => {
     };
   }
 
+  const ATTACH_BASE = "https://img.nga.178.com/attachments";
+  const PLACEHOLDER_SRC =
+    /^(?:about:blank|$)|data:image\/gif;base64,R0lGOD|ngawz\.png|attach_nopreview/i;
+
   function isSmile(img) {
-    const bag = `${img.className || ""} ${img.src || ""} ${img.getAttribute("orgsrc") || ""}`;
+    const bag = `${img.className || ""} ${img.src || ""} ${img.getAttribute("orgsrc") || ""} ${img.getAttribute("data-srcorg") || ""}`;
     return SMILE_RE.test(bag) || img.classList.contains("smile");
   }
 
-  function imageSrc(img) {
-    return (
-      img.getAttribute("orgsrc") ||
-      img.getAttribute("data-src") ||
-      img.getAttribute("data-original") ||
-      img.getAttribute("data-orgsrc") ||
-      (img.src && !/^about:blank|^data:image\/gif;base64,R0lGOD/i.test(img.src)
-        ? img.src
-        : "") ||
-      ""
+  function isPlaceholderSrc(src) {
+    return !src || PLACEHOLDER_SRC.test(String(src).trim());
+  }
+
+  function fixAttachUrl(src) {
+    if (!src) return "";
+    let s = String(src).trim();
+    if (!s || isPlaceholderSrc(s)) return "";
+    if (s.startsWith("//")) s = "https:" + s;
+    const rel = s.match(/^\.(\d+)?\/(.*)$/);
+    if (rel) s = `${ATTACH_BASE}/${rel[2]}`;
+    else if (/^mon_\d+\//.test(s)) s = `${ATTACH_BASE}/${s}`;
+    const wrongHost = s.match(
+      /^https?:\/\/(?:bbs\.|nga\.|ngabbs\.|g\.)[^/]+\/(mon_\d+\/.+)$/i
     );
+    if (wrongHost) s = `${ATTACH_BASE}/${wrongHost[1]}`;
+    s = s.replace(
+      /^http:\/\/(img\d*\.nga\.178\.com|img\d*\.ngacn\.cc)\//i,
+      "https://$1/"
+    );
+    if (/^https?:\/\//i.test(s)) return s;
+    return absUrl(s);
+  }
+
+  function srcFromHandler(img) {
+    const bag = `${img.getAttribute("onerror") || ""} ${img.getAttribute("onload") || ""} ${img.getAttribute("onclick") || ""}`;
+    const m =
+      bag.match(/album\.imgLoad\s*\(\s*this\s*,\s*["']([^"']+)["']/i) ||
+      bag.match(/["'](\.\/mon_[^"']+)["']/i) ||
+      bag.match(/["'](https?:\/\/[^"']+\.(?:jpe?g|png|gif|webp|bmp)[^"']*)["']/i);
+    return m ? m[1] : "";
+  }
+
+  function imageSrc(img) {
+    const raws = [
+      img.getAttribute("data-srcorg"),
+      img.getAttribute("orgsrc"),
+      img.getAttribute("data-orgsrc"),
+      img.getAttribute("data-srclazy"),
+      img.getAttribute("data-src"),
+      img.getAttribute("data-original"),
+      srcFromHandler(img),
+      img.getAttribute("src"),
+    ];
+    for (const raw of raws) {
+      const url = fixAttachUrl(raw);
+      if (url) return url;
+    }
+    return "";
+  }
+
+  function fullImageSrc(img) {
+    const src = imageSrc(img);
+    if (!src) return "";
+    return src.replace(/\.(?:thumb|thumb_s|thumb_ss|medium)\.[a-zA-Z0-9]+$/i, "");
+  }
+
+  function revealNgaMedia(el) {
+    if (!el?.querySelectorAll) return;
+    const sel =
+      "button[onclick*='manualLoadCache'], a.thumblink[onclick*='manualLoadCache'], button[name='collapseSwitchButton']";
+    for (let round = 0; round < 3; round++) {
+      const btns = [...el.querySelectorAll(sel)].filter((btn) => {
+        if (btn.style.display === "none") return false;
+        if (btn.getAttribute("name") === "collapseSwitchButton" && btn.textContent === "\u2212") {
+          return false;
+        }
+        return true;
+      });
+      if (!btns.length) break;
+      for (const btn of btns) {
+        try {
+          btn.click();
+        } catch {
+          /* 原站脚本未就绪时忽略 */
+        }
+      }
+    }
+  }
+
+  function applyImageSrc(img) {
+    const src = imageSrc(img);
+    if (!src) return "";
+    img.src = src;
+    img.removeAttribute("hidden");
+    if (img.style.display === "none") img.style.display = "";
+    return src;
   }
 
   function sanitize(el) {
@@ -305,18 +385,14 @@ const NgaPromaxParser = (() => {
 
   function adoptContent(srcEl) {
     if (!srcEl) return document.createElement("div");
+    revealNgaMedia(srcEl);
     const wrap = document.createElement("div");
     wrap.className = "nga-promax-ubb";
     for (const child of [...srcEl.childNodes]) {
       wrap.appendChild(child.cloneNode(true));
     }
+    wrap.querySelectorAll("img").forEach((img) => applyImageSrc(img));
     sanitize(wrap);
-    wrap.querySelectorAll("img").forEach((img) => {
-      const src = imageSrc(img);
-      if (src) img.src = absUrl(src);
-      img.removeAttribute("onclick");
-      img.removeAttribute("onload");
-    });
     wrap.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href");
       if (href) a.setAttribute("href", absUrl(href));
@@ -756,6 +832,8 @@ const NgaPromaxParser = (() => {
     isSmile,
     countContentImages,
     imageSrc,
+    fullImageSrc,
+    applyImageSrc,
     maxPageFrom,
   };
 })();

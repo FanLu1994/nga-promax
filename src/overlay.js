@@ -200,33 +200,85 @@ const NgaPromaxOverlay = (() => {
     );
   }
 
+  let viewer = null;
+
+  function closeViewer() {
+    if (!viewer) return;
+    viewer.hidden = true;
+    const pic = viewer.querySelector(".np-viewer-img");
+    if (pic) pic.removeAttribute("src");
+  }
+
+  function openViewer(src) {
+    if (!src) return;
+    const root = document.getElementById("nga-promax-root");
+    if (!viewer || !viewer.isConnected) {
+      viewer = el("div", { class: "np-viewer", hidden: true });
+      const pic = el("img", { class: "np-viewer-img" });
+      pic.addEventListener("click", (e) => e.stopPropagation());
+      viewer.appendChild(pic);
+      viewer.addEventListener("click", closeViewer);
+      (root || document.body).appendChild(viewer);
+    }
+    viewer.querySelector(".np-viewer-img").src = src;
+    viewer.hidden = false;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeViewer();
+  });
+
+  function bindImageViewer(contentEl) {
+    const imgs = [...contentEl.querySelectorAll("img")].filter(
+      (img) => !NgaPromaxParser.isSmile(img) && NgaPromaxParser.imageSrc(img)
+    );
+    for (const img of imgs) {
+      if (img.classList.contains("np-img-zoom")) continue;
+      img.classList.add("np-img-zoom");
+      img.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openViewer(
+          NgaPromaxParser.fullImageSrc(img) || NgaPromaxParser.imageSrc(img)
+        );
+      });
+    }
+  }
+
   function foldImages(contentEl, settings) {
     try {
       const imgs = [...contentEl.querySelectorAll("img")].filter(
-        (img) => !NgaPromaxParser.isSmile(img)
+        (img) => !NgaPromaxParser.isSmile(img) && NgaPromaxParser.imageSrc(img)
       );
       if (settings.hideAllImages) {
         imgs.forEach((img) => img.remove());
         return;
       }
-      if (!settings.collapseImages || !imgs.length) return;
-      if (contentEl.querySelector(".np-img-fold")) return;
-      const first = imgs[0];
-      const host = first.parentNode;
-      if (!host || host.nodeType !== Node.ELEMENT_NODE) return;
-      const btn = el("button", { type: "button", class: "np-img-fold" }, `${imgs.length} 张图`);
-      const pack = el("div", { class: "np-img-pack" });
-      pack.hidden = true;
-      btn.addEventListener("click", () => {
-        pack.hidden = !pack.hidden;
-        btn.classList.toggle("is-open", !pack.hidden);
-      });
-      host.insertBefore(btn, first);
-      host.insertBefore(pack, btn.nextSibling);
-      for (const img of imgs) {
-        if (img.contains(pack) || img.contains(btn)) continue;
-        pack.appendChild(img);
+      if (settings.collapseImages && imgs.length && !contentEl.querySelector(".np-img-fold")) {
+        const first = imgs[0];
+        const host = first.parentNode;
+        if (host && host.nodeType === Node.ELEMENT_NODE) {
+          const btn = el("button", { type: "button", class: "np-img-fold" }, `${imgs.length} 张图`);
+          const pack = el("div", { class: "np-img-pack" });
+          pack.hidden = true;
+          btn.addEventListener("click", () => {
+            pack.hidden = !pack.hidden;
+            btn.classList.toggle("is-open", !pack.hidden);
+            if (!pack.hidden) {
+              for (const img of pack.querySelectorAll("img")) {
+                NgaPromaxParser.applyImageSrc(img);
+              }
+            }
+          });
+          host.insertBefore(btn, first);
+          host.insertBefore(pack, btn.nextSibling);
+          for (const img of imgs) {
+            if (img.contains(pack) || img.contains(btn)) continue;
+            pack.appendChild(img);
+          }
+        }
       }
+      bindImageViewer(contentEl);
     } catch (err) {
       console.error("[NGA文档壳] foldImages", err);
     }
