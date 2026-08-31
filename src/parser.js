@@ -50,17 +50,66 @@ const NgaPromaxParser = (() => {
     return (el?.textContent || "").replace(/\u200b/g, "").trim();
   }
 
+  function isForumNavName(name) {
+    if (!name || name.length > 40) return false;
+    if (isPagerName(name)) return false;
+    return !/^(返回|版面|合集|本页|NGA|论坛|只看作者|收藏本帖)$/.test(name);
+  }
+
+  function forumTitleFromNav() {
+    const fid = findFid();
+    const stid = findStid();
+    const want = stid ? "s" + stid : fid ? String(fid) : "";
+    const thread = threadTitle();
+    let fallback = "";
+    for (const a of qsa(document, "a[href*='thread.php']")) {
+      if (a.closest("#nga-promax-root, #nga-promax-boot, .postcontent, [id^='postcontent']")) {
+        continue;
+      }
+      const href = absUrl(a.getAttribute("href"));
+      const aFid = param("fid", href);
+      const aStid = param("stid", href);
+      if (!aFid && !aStid) continue;
+      const name = text(a).replace(/\s+/g, " ");
+      if (!isForumNavName(name) || name === thread) continue;
+      const key = aStid ? "s" + aStid : String(aFid);
+      if (want && key === want) return name;
+      if (!fallback) fallback = name;
+    }
+    return fallback;
+  }
+
+  function forumNameFromHistory() {
+    const fid = findFid();
+    const stid = findStid();
+    const key = stid ? "s" + stid : fid ? String(fid) : "";
+    if (!key) return "";
+    for (const g of parseForumViewHisFromStorage()) {
+      for (const it of g.items || []) {
+        if (String(it.fid) === key) return it.name;
+      }
+    }
+    return "";
+  }
+
   function forumTitle() {
-    const el = qs(
-      document,
-      "#toptitle, #m_threads h2, #m_threads .forumbox h2, h1, #m_pbtntop h2"
-    );
-    let t = text(el);
-    if (t) return t.replace(/\s+/g, " ");
-    const title = document.title || "";
-    return title
-      .replace(/\s*[-_].*(NGA玩家社区|艾泽拉斯国家地理论坛).*$/, "")
-      .trim();
+    if (isBoardList()) {
+      const el = qs(
+        document,
+        "#toptitle, #m_threads h2, #m_threads .forumbox h2, h1, #m_pbtntop h2"
+      );
+      let t = text(el);
+      if (t) return t.replace(/\s+/g, " ");
+      const title = document.title || "";
+      return title
+        .replace(/\s*[-_].*(NGA玩家社区|艾泽拉斯国家地理论坛).*$/, "")
+        .trim();
+    }
+    const fromNav = forumTitleFromNav();
+    if (fromNav) return fromNav;
+    const fromHis = forumNameFromHistory();
+    if (fromHis) return fromHis;
+    return "";
   }
 
   function threadTitle() {
